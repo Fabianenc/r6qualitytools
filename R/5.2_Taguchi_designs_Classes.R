@@ -277,12 +277,10 @@ taguchiDesign.c <- R6Class("taguchiDesign.c", public = list(name = NULL,
                                                               temp=self$.response()[response]
                                                               self$.response(temp)
                                                             }
-                                                            ylabmiss = FALSE
-                                                            xlabmiss = FALSE
-                                                            mainmiss = FALSE
-                                                            ylimmiss = FALSE
-                                                            if (missing(ylim))
-                                                              ylimmiss = TRUE
+                                                            ylabmiss = missing(ylab)
+                                                            xlabmiss = missing(xlab)
+                                                            mainmiss = missing(main)
+                                                            ylimmiss = missing(ylim)
                                                             if (missing(lty))
                                                               lty = 1
                                                             if (missing(pch))
@@ -343,22 +341,31 @@ taguchiDesign.c <- R6Class("taguchiDesign.c", public = list(name = NULL,
                                                                 if (points) {
                                                                   cells = range(Y)
                                                                 }
-                                                                if(missing(xlab)){
-                                                                  xlab = names(factors[i])
+                                                                if (xlabmiss) {
+                                                                  xlab_i = names(factors[i])
+                                                                } else if (length(xlab) == length(factors)) {
+                                                                  xlab_i = xlab[i]
+                                                                } else {
+                                                                  xlab_i = xlab
                                                                 }
-                                                                if(missing(ylab)){
-                                                                  ylab = paste(deparse(substitute(fun)), "of", names(Y)[j])
-
+                                                                if (ylabmiss) {
+                                                                  ylab_j = paste(deparse(substitute(fun)), "of", names(Y)[j])
+                                                                } else {
+                                                                  ylab_j = ylab
                                                                 }
-                                                                if(missing(main)){
-                                                                  main = paste("Effect Plot for", names(Y)[j])
+                                                                if (mainmiss) {
+                                                                  main_j = paste("Effect Plot for", names(Y)[j])
+                                                                } else {
+                                                                  main_j = main
                                                                 }
-                                                                if(missing(ylim)){
-                                                                  ylim = c(min(Y[, j]), max(Y[, j]))
+                                                                if (ylimmiss) {
+                                                                  ylim_j = c(min(Y[, j]), max(Y[, j]))
+                                                                } else {
+                                                                  ylim_j = ylim
                                                                 }
-                                                                grap <- .m.interaction.plot.taguchi(X[, names(factors[i])],rep(0, nrow(X)),Y[, j], fun, xlab = xlab,
-                                                                                                    ylab = ylab, ylim = ylim, lty = lty, col = 1,
-                                                                                                    main = main, xPoints = X[, names(factors[i])], yPoints = Y[, j], l.col, p.col, ld.col,pch,points=points)
+                                                                grap <- .m.interaction.plot.taguchi(X[, names(factors[i])],rep(0, nrow(X)),Y[, j], fun, xlab = xlab_i,
+                                                                                                    ylab = ylab_j, ylim = ylim_j, lty = lty, col = 1,
+                                                                                                    main = main_j, xPoints = X[, names(factors[i])], yPoints = Y[, j], l.col, p.col, ld.col,pch,points=points)
 
                                                                 p <- grap$plot
 
@@ -377,9 +384,11 @@ taguchiDesign.c <- R6Class("taguchiDesign.c", public = list(name = NULL,
                                                             }
 
                                                             p <- list_plot$p11
-                                                            for(i in 2:length(grap)){
-                                                              aux <- grap[i]
-                                                              p <- p + list_plot[[aux]]
+                                                            if (length(grap) > 1) {
+                                                              for(i in 2:length(grap)){
+                                                                aux <- grap[i]
+                                                                p <- p + list_plot[[aux]]
+                                                              }
                                                             }
 
                                                             print(p)
